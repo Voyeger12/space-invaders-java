@@ -15,8 +15,8 @@ Verteidige die Erde gegen Wellen von Alien-Invasoren! Steuere dein Raumschiff, w
 - Klassisches Space-Invaders-Gameplay mit Wellen-System
 - Steigende Schwierigkeit mit jeder Welle
 - Score-System mit Highscore-Tracking (pro Session)
-- Flüssige 60 FPS Game-Loop
-- Saubere OOP-Architektur mit Entity-Component-Ansatz
+- Spielschleife mit einem Swing-Timer (Ziel: 60 Bilder pro Sekunde)
+- Getrennte Pakete für Spiellogik, Spielobjekte und Darstellung
 - Komplett ohne externe Libraries — nur Java Standard (Swing/AWT)
 
 ## 🕹️ Steuerung
@@ -32,21 +32,36 @@ Verteidige die Erde gegen Wellen von Alien-Invasoren! Steuere dein Raumschiff, w
 ## 🛠️ Installation & Starten
 
 ### Voraussetzungen
-- Java 17 oder höher ([Download](https://adoptium.net/))
+- JDK 17 oder höher ([Download](https://adoptium.net/)) und eine grafische Desktop-Umgebung
 
 ### Kompilieren & Starten
 
 ```bash
-# Repository klonen
-git clone [https://github.com/Voyeger12/space-invaders-java.git](https://github.com/Voyeger12/space-invaders-java.git)
+git clone https://github.com/Voyeger12/space-invaders-java.git
 cd space-invaders-java
+```
 
-# Kompilieren
-javac -d out src/main/java/de/duncan/spaceinvaders/**/*.java src/main/java/de/duncan/spaceinvaders/*.java
+**Windows (PowerShell)**
 
-# Starten
+```powershell
+$sources = (Get-ChildItem src -Recurse -Filter *.java -File).FullName
+javac --release 17 -encoding UTF-8 -d out $sources
 java -cp out de.duncan.spaceinvaders.Main
-📁 Projektstruktur
+```
+
+**Linux/macOS (Bash)**
+
+```bash
+find src -name '*.java' -print > sources.txt
+javac --release 17 -encoding UTF-8 -d out @sources.txt
+java -cp out de.duncan.spaceinvaders.Main
+```
+
+Die vorhandenen Skripte [`build.bat`](build.bat) und [`build.sh`](build.sh) bündeln Build und Start.
+
+## 📁 Projektstruktur
+
+```text
 space-invaders-java/
 ├── src/main/java/de/duncan/spaceinvaders/
 │   ├── Main.java                 # Entry Point
@@ -59,16 +74,23 @@ space-invaders-java/
 │   │   ├── GameState.java        # Enums
 │   │   ├── GameEngine.java       # Hauptlogik
 │   │   ├── InputHandler.java     # Eingabe
-│   │   └── CollisionDetector.java# AABB Kollision
+│   │   └── CollisionDetector.java # AABB-Kollision
 │   └── ui/                       # Grafik
 │       ├── GameWindow.java       # JFrame
 │       ├── GamePanel.java        # Game Loop
 │       └── Renderer.java         # Rendering
 ├── build.sh                      # Linux/macOS Script
 └── build.bat                     # Windows Script
-🏗️ Architektur
-Entity-System: Durch die Vererbung von der abstrakten Klasse Entity halten wir den Code trocken (DRY) und können Kollisionen zentral über getBounds() abhandeln.
-Game Loop: Ein javax.swing.Timer sorgt für stabile 60 FPS, was für so ein Arcade-Game absolut ausreicht und CPU-Ressourcen schont.
+```
 
-📄 Lizenz
-MIT-Lizenz — siehe LICENSE.
+## 🏗️ Architektur
+
+`GameEngine` verwaltet Spielzustand, Wellen und Punkte. `CollisionDetector` vergleicht die rechteckigen Trefferflächen der von `Entity` abgeleiteten Spielobjekte. `GamePanel` aktualisiert die Spiellogik mit einem `javax.swing.Timer` auf dem Swing-Thread und stößt das Zeichnen an.
+
+## Tests
+
+Für einen manuellen Kurztest im Startmenü Enter drücken, mit den Pfeiltasten bewegen, mit der Leertaste schießen und das Fenster mit Escape schließen. Im Repository liegen keine automatisierten Tests.
+
+## 📄 Lizenz
+
+MIT-Lizenz — siehe [LICENSE](LICENSE).
